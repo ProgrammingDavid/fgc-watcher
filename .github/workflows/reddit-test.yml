@@ -1,0 +1,31 @@
+name: Reddit-Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Quellen abfragen
+        run: |
+          python3 - <<'EOF'
+          import urllib.request
+          quellen = {
+              "r/Tekken": "https://www.reddit.com/r/Tekken/new.rss",
+              "r/StreetFighter": "https://www.reddit.com/r/StreetFighter/new.rss",
+              "Steam Tekken 8": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1778820&count=3",
+              "EventHubs": "https://www.eventhubs.com/news/feed/frontpage/",
+          }
+          kopf = {
+              "User-Agent": "fgc-watcher/0.1 (personal news alerting, low volume)",
+              "Accept": "application/rss+xml, application/xml;q=0.9, */*;q=0.8",
+          }
+          for name, url in quellen.items():
+              try:
+                  anfrage = urllib.request.Request(url, headers=kopf)
+                  with urllib.request.urlopen(anfrage, timeout=20) as antwort:
+                      print(f"{name}: {antwort.status} OK, {len(antwort.read())} Bytes")
+              except Exception as fehler:
+                  print(f"{name}: FEHLER {fehler}")
+          EOF
